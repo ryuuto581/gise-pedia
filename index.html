@@ -21,13 +21,24 @@ button{border:0;border-radius:4px;padding:12px 18px;font-weight:800;cursor:point
 .like{background:#fff;border:1px solid #a2a9b1;color:#202122}
 form.card label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
 form.card input,form.card textarea,form.card select{width:100%;padding:12px;border:1px solid #a2a9b1;border-radius:4px;font-size:16px}
+#termsModal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:18px;box-sizing:border-box}
+#termsCard{background:#fff;border-radius:12px;padding:22px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
+#termsCard h3{margin-top:0}#termsCard li{line-height:1.8;font-size:14px}
 .warn{background:#fef6e7;border:1px solid #fc3;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:16px}
 @media(max-width:560px){.infobox{float:none;width:auto;margin:0 0 12px}}
 </style></head><body>
 <header><div><div class="logo">偽<span>ペディア</span></div><div class="tag">全部嘘の百科事典</div></div></header>
 <main>
 <div class="card" style="text-align:center"><div style="font-size:12px;color:#54595d">代表の言葉</div><div style="font-family:Georgia,serif;font-size:24px;font-weight:900;margin-top:6px">「何を調べても虚言しか出てこない？！」</div></div>
-<div class="warn">⚠️ このサイトの記事はすべて嘘です。実在の人物・団体・事件とは関係ありません。信じたら負け。</div>
+<div id="termsModal"><div id="termsCard"><h3>利用規約</h3><ol>
+<li>本サイトは嘘の記事を楽しむためのパロディサイトです。記事はすべてフィクションです。</li>
+<li>実在の人物・団体を誹謗中傷する記事、個人情報（住所・電話番号等）を含む記事は禁止です。</li>
+<li>差別・ハラスメント・犯罪を助長する内容は禁止です。</li>
+<li>投稿・編集された内容は、運営が予告なく削除・修正できるものとします。</li>
+<li>不適切な記事を見つけたら「通報」ボタンから知らせてください。</li>
+<li>本サイトの利用により生じた損害について、運営は責任を負いません。</li>
+</ol><p><button class="primary" id="termsClose" style="width:100%">閉じる</button></p></div></div>
+<div class="warn">⚠️ このサイトの記事はすべて嘘です。実在の人物・団体・事件とは関係ありません。信じたら負け。 <a href="#" id="termsLink">利用規約</a></div>
 <div class="search"><input id="q" placeholder="嘘を検索…（例：月面ラーメン）"><button class="primary" id="searchBtn">検索</button></div>
 <div id="list"></div>
 <form class="card" id="postForm">
@@ -36,6 +47,7 @@ form.card input,form.card textarea,form.card select{width:100%;padding:12px;bord
 <label>分類</label><select id="cat"><option>食べ物</option><option>動物</option><option>歴史</option><option>科学</option><option>人物</option><option>その他</option></select>
 <label>本文（もっともらしく）</label><textarea id="body" rows="5" maxlength="600" required placeholder="月面ラーメンは、1969年に…"></textarea>
 <label>投稿者名</label><input id="author" maxlength="12" placeholder="名無しの嘘つき">
+<label style="font-weight:400"><input type="checkbox" id="agree" required style="width:auto"> <a href="#" id="termsLink2">利用規約</a>に同意する（実在の人物の誹謗中傷・個人情報は書かない）</label>
 <p><button class="primary" type="submit">投稿する</button></p>
 </form>
 <p style="text-align:center;color:#72777d;font-size:12px">S.T.GAMES</p>
@@ -63,7 +75,7 @@ function render(filter=''){
  document.getElementById('list').innerHTML=rows.length?rows.map((a,i)=>`
  <article class="card"><h2>${esc(a.title)}</h2><div class="meta">分類：${esc(a.cat)}　投稿者：${esc(a.author||'名無しの嘘つき')}</div>
  <div class="infobox"><b>${esc(a.title)}</b><div><span>分類</span><span>${esc(a.cat)}</span></div><div><span>信憑性</span><span>0%</span></div><div><span>出典</span><span>なし</span></div></div>
- <p>${esc(a.body)}</p><p style="clear:both"><button class="like" onclick="editArticle(${i})">✏️ 編集</button> <button class="like" onclick="like(${i})">👍 嘘として優秀（${a.likes||0}）</button></p></article>`).join('')
+ <p>${esc(a.body)}</p><p style="clear:both"><button class="like" onclick="reportArticle(${i})">🚩 通報</button> <button class="like" onclick="editArticle(${i})">✏️ 編集</button> <button class="like" onclick="like(${i})">👍 嘘として優秀（${a.likes||0}）</button></p></article>`).join('')
  :'<div class="card">記事がありません。最初の嘘を投稿しよう。</div>';
 }
 function like(i){articles[i].likes=(articles[i].likes||0)+1;render(document.getElementById('q').value.trim());
@@ -83,5 +95,18 @@ document.getElementById('postForm').addEventListener('submit',e=>{
  articles.unshift(a);render();e.target.reset();window.scrollTo({top:0,behavior:'smooth'});
  fetch(SB_URL+'/rest/v1/gise_articles',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(a)}).then(()=>loadRemote()).catch(()=>{});
 });
+function openTerms(e){if(e)e.preventDefault();document.getElementById('termsModal').style.display='flex';}
+document.getElementById('termsLink').addEventListener('click',openTerms);
+document.getElementById('termsLink2').addEventListener('click',openTerms);
+document.getElementById('termsClose').addEventListener('click',()=>document.getElementById('termsModal').style.display='none');
+document.getElementById('termsModal').addEventListener('click',e=>{if(e.target.id==='termsModal')e.target.style.display='none';});
+function reportArticle(i){
+ const a=articles[i];
+ const reason=prompt('「'+a.title+'」を通報する理由（例：実在の人物への誹謗中傷）');
+ if(reason===null||!reason.trim())return;
+ fetch(SB_URL+'/rest/v1/gise_reports',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({article_id:a.id||null,title:a.title,reason:reason.trim().slice(0,300)})})
+ .then(r=>alert(r.ok?'通報を受け付けました。運営が確認します。':'通報を送れませんでした。'))
+ .catch(()=>alert('通報を送れませんでした。'));
+}
 render();loadRemote();
 </script></body></html>
