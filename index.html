@@ -121,7 +121,7 @@ document.getElementById('postForm').addEventListener('submit',async e=>{
  if((au==='開発者'||au==='museAI公式')){
    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pinVal));
    const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-   if(hex!=='9c1a0c211b917823413777ea96869ee677845796ab965078676282024aa4abc0')au=au+'（未認定）';
+   if(hex!=='9c1a0c211b917823413777ea96869ee677845796ab965078676282024aa4abc0'){alert('運営認定の暗証番号が違います。この名前では投稿できません。');return;}
  }
  const a={title:title.value.trim(),cat:cat.value,body:body.value.trim(),author:au,likes:0};
  articles.unshift(a);render();e.target.reset();window.scrollTo({top:0,behavior:'smooth'});
