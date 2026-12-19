@@ -92,13 +92,25 @@ function render(filter=''){
 }
 function like(i){articles[i].likes=(articles[i].likes||0)+1;render(document.getElementById('q').value.trim());
  if(articles[i].id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+articles[i].id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({likes:articles[i].likes})}).catch(()=>{});}
+let editingIndex=null;
 function editArticle(i){
- const a=articles[i];
- const nb=prompt('「'+a.title+'」の本文を編集（嘘を盛ってOK）',a.body);
- if(nb===null||!nb.trim())return;
- a.body=nb.trim().slice(0,600);render(document.getElementById('q').value.trim());
- if(a.id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+a.id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({body:a.body})}).then(()=>loadRemote()).catch(()=>{});
+ editingIndex=i;
+ document.getElementById('editTitle').textContent='「'+articles[i].title+'」を編集';
+ document.getElementById('editBody').value=articles[i].body;
+ document.getElementById('editModal').style.display='flex';
 }
+document.getElementById('editCancel').addEventListener('click',()=>document.getElementById('editModal').style.display='none');
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')e.target.style.display='none';});
+document.getElementById('editSave').addEventListener('click',()=>{
+ if(editingIndex===null)return;
+ const a=articles[editingIndex];
+ const nb=document.getElementById('editBody').value.trim();
+ if(!nb)return;
+ a.body=nb.slice(0,600);
+ document.getElementById('editModal').style.display='none';
+ render(document.getElementById('q').value.trim());
+ if(a.id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+a.id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({body:a.body})}).then(()=>loadRemote()).catch(()=>{});
+});
 function save(){try{localStorage.setItem('gise_articles',JSON.stringify(articles))}catch(e){}}
 document.getElementById('searchBtn').onclick=()=>render(document.getElementById('q').value.trim());
 document.getElementById('postForm').addEventListener('submit',e=>{
