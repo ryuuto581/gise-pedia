@@ -59,6 +59,7 @@ form.card input,form.card textarea,form.card select{width:100%;padding:12px;bord
 <label>分類</label><select id="cat"><option>食べ物</option><option>動物</option><option>歴史</option><option>科学</option><option>人物</option><option>その他</option></select>
 <label>本文（もっともらしく）</label><textarea id="body" rows="5" maxlength="600" required placeholder="月面ラーメンは、1969年に…"></textarea>
 <label>投稿者名</label><input id="author" maxlength="12" placeholder="名無しの嘘つき">
+<label>運営認定の暗証番号（運営のみ）</label><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="運営以外は空欄">
 <label style="font-weight:400"><input type="checkbox" id="agree" required style="width:auto"> <a href="#" id="termsLink2">利用規約</a>に同意する（実在の人物の誹謗中傷・個人情報は書かない）</label>
 <p><button class="primary" type="submit">投稿する</button></p>
 </form>
@@ -113,9 +114,16 @@ document.getElementById('editSave').addEventListener('click',()=>{
 });
 function save(){try{localStorage.setItem('gise_articles',JSON.stringify(articles))}catch(e){}}
 document.getElementById('searchBtn').onclick=()=>render(document.getElementById('q').value.trim());
-document.getElementById('postForm').addEventListener('submit',e=>{
+document.getElementById('postForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const a={title:title.value.trim(),cat:cat.value,body:body.value.trim(),author:author.value.trim()||'名無しの嘘つき',likes:0};
+ let au=author.value.trim()||'名無しの嘘つき';
+ const pinVal=document.getElementById('pin').value.trim();
+ if((au==='開発者'||au==='museAI公式')){
+   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pinVal));
+   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+   if(hex!=='9c1a0c211b917823413777ea96869ee677845796ab965078676282024aa4abc0')au=au+'（未認定）';
+ }
+ const a={title:title.value.trim(),cat:cat.value,body:body.value.trim(),author:au,likes:0};
  articles.unshift(a);render();e.target.reset();window.scrollTo({top:0,behavior:'smooth'});
  fetch(SB_URL+'/rest/v1/gise_articles',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(a)}).then(()=>loadRemote()).catch(()=>{});
 });
