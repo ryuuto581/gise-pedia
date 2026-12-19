@@ -31,7 +31,7 @@ form.card input,form.card textarea,form.card select{width:100%;padding:12px;bord
 #termsModal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:18px;box-sizing:border-box}
 #termsCard{background:#fff;border-radius:12px;padding:22px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
 #termsCard h3{margin-top:0}#termsCard li{line-height:1.8;font-size:14px}
-.toc{background:#f8f9fa;border:1px solid #a2a9b1;padding:12px 16px;margin:12px 0;font-size:13px;line-height:1.9}.toc b{display:block}.catbar{border:1px solid #a2a9b1;background:#f8f9fa;padding:8px 12px;font-size:12px;margin-top:12px}.tabs{display:flex;gap:2px;margin-bottom:-1px}.tabs span{border:1px solid #a7d7f9;border-bottom:1px solid #fff;background:#fff;padding:6px 14px;font-size:13px;color:#3366cc}.warn{background:#fef6e7;border:1px solid #fc3;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:16px}
+.toc{background:#f8f9fa;border:1px solid #a2a9b1;padding:12px 16px;margin:12px 0;font-size:13px;line-height:1.9}.toc b{display:block}.catbar{border:1px solid #a2a9b1;background:#f8f9fa;padding:8px 12px;font-size:12px;margin-top:12px}.tabs{display:flex;gap:2px;margin-bottom:-1px}.tabs span{cursor:pointer;border:1px solid #a7d7f9;border-bottom:1px solid #fff;background:#fff;padding:6px 14px;font-size:13px;color:#3366cc}.warn{background:#fef6e7;border:1px solid #fc3;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:16px}
 @media(max-width:560px){.infobox{float:none;width:auto;margin:0 0 12px}}
 </style></head><body>
 <header><div><div class="logo">偽<span>ペディア</span></div><div class="tag">全部嘘の百科事典</div></div></header>
@@ -53,7 +53,7 @@ form.card input,form.card textarea,form.card select{width:100%;padding:12px;bord
 </ol><p><button class="primary" id="termsClose" style="width:100%">閉じる</button></p></div></div>
 <div class="warn">⚠️ このサイトの記事はすべて嘘です。実在の人物・団体・事件とは関係ありません。信じたら負け。 <a href="#" id="termsLink">利用規約</a></div>
 <div class="search"><input id="q" placeholder="嘘を検索…（例：月面ラーメン）"><button class="primary" id="searchBtn">検索</button></div>
-<div class="tabs"><span>記事</span><span>ノート</span><span>編集</span><span>履歴</span></div><div id="list"></div>
+<div class="tabs"><span onclick="window.scrollTo({top:0,behavior:'smooth'})">記事</span><span onclick="alert('ノート：この記事は全部嘘です。議論するまでもありません。')">ノート</span><span onclick="document.getElementById('postForm').scrollIntoView({behavior:'smooth'})">編集</span><span onclick="alert('履歴：書き換え回数は各記事に表示されています。')">履歴</span></div><div id="list"></div>
 <form class="card" id="postForm">
 <h2 style="font-size:24px">嘘記事を投稿する</h2>
 <label>記事タイトル</label><input id="title" maxlength="40" required placeholder="例：月面ラーメン">
