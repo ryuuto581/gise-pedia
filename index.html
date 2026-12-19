@@ -1,0 +1,87 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>偽ペディア - 全部嘘の百科事典</title>
+<meta name="description" content="みんなが嘘記事を投稿できる、全部嘘の百科事典。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f8f9fa;color:#202122}
+header{background:#fff;border-bottom:1px solid #a7d7f9;padding:14px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+.logo{font-size:28px;font-weight:900;letter-spacing:.04em}.logo span{color:#3366cc}
+.tag{color:#54595d;font-size:12px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+.search{display:flex;gap:8px;margin:14px 0 20px}
+.search input{flex:1;padding:13px 14px;border:1px solid #a2a9b1;border-radius:4px;font-size:16px}
+button{border:0;border-radius:4px;padding:12px 18px;font-weight:800;cursor:pointer}
+.primary{background:#3366cc;color:#fff}.ghost{background:#eaecf0;color:#202122}
+.card{background:#fff;border:1px solid #c8ccd1;padding:20px;margin-bottom:14px}
+.card h2{font-family:Georgia,"Hiragino Mincho ProN",serif;font-size:30px;margin:0 0 6px;border-bottom:1px solid #a2a9b1;padding-bottom:8px}
+.meta{color:#54595d;font-size:12px;margin-bottom:12px}
+.card p{line-height:1.9;font-size:15px}
+.infobox{float:right;width:220px;background:#f8f9fa;border:1px solid #a2a9b1;padding:12px;margin:0 0 12px 16px;font-size:13px}
+.infobox b{display:block;text-align:center;background:#eaecf0;padding:6px;margin:-12px -12px 10px}
+.infobox div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #eaecf0}
+.like{background:#fff;border:1px solid #a2a9b1;color:#202122}
+form.card label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
+form.card input,form.card textarea,form.card select{width:100%;padding:12px;border:1px solid #a2a9b1;border-radius:4px;font-size:16px}
+.warn{background:#fef6e7;border:1px solid #fc3;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:16px}
+@media(max-width:560px){.infobox{float:none;width:auto;margin:0 0 12px}}
+</style></head><body>
+<header><div><div class="logo">偽<span>ペディア</span></div><div class="tag">全部嘘の百科事典</div></div></header>
+<main>
+<div class="card" style="text-align:center"><div style="font-size:12px;color:#54595d">代表の言葉</div><div style="font-family:Georgia,serif;font-size:24px;font-weight:900;margin-top:6px">「何を調べても虚言しか出てこない？！」</div></div>
+<div class="warn">⚠️ このサイトの記事はすべて嘘です。実在の人物・団体・事件とは関係ありません。信じたら負け。</div>
+<div class="search"><input id="q" placeholder="嘘を検索…（例：月面ラーメン）"><button class="primary" id="searchBtn">検索</button></div>
+<div id="list"></div>
+<form class="card" id="postForm">
+<h2 style="font-size:24px">嘘記事を投稿する</h2>
+<label>記事タイトル</label><input id="title" maxlength="40" required placeholder="例：月面ラーメン">
+<label>分類</label><select id="cat"><option>食べ物</option><option>動物</option><option>歴史</option><option>科学</option><option>人物</option><option>その他</option></select>
+<label>本文（もっともらしく）</label><textarea id="body" rows="5" maxlength="600" required placeholder="月面ラーメンは、1969年に…"></textarea>
+<label>投稿者名</label><input id="author" maxlength="12" placeholder="名無しの嘘つき">
+<p><button class="primary" type="submit">投稿する</button></p>
+</form>
+<p style="text-align:center;color:#72777d;font-size:12px">S.T.GAMES</p>
+</main>
+<script>
+const SB_URL='https://mbeixibsorpgujehjgpq.supabase.co';
+let SB_KEY='sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE';
+const seed=[
+{title:'月面ラーメン',cat:'食べ物',author:'開発者',likes:12,body:'月面ラーメンは、月面の低重力環境で麺が浮遊することを利用した麺料理である。スープは表面張力により球体となり、箸で割って食べるのが正式な作法とされる。1969年のアポロ11号では、非常食として試作されたとされるが、公式記録には残っていない。'},
+{title:'充電100%ちょうどで抜け',cat:'科学',author:'museAI公式',likes:9,body:'充電100%ちょうどで抜けは、2026年に発表された反射神経測定法。90%を超えると表示が消えるため、被験者は体感のみで100%を狙う。開発者は100.0%を記録し、運営認定チェックマークを授与された。'},
+{title:'透明カンガルー',cat:'動物',author:'名無しの嘘つき',likes:5,body:'透明カンガルーは、オーストラリア内陸部に生息するとされる有袋類。体毛が光を屈折させるため目視が困難で、跳躍音のみで存在が確認される。袋の中には、さらに小さい透明カンガルーが入っているという説がある。'}
+];
+let articles=seed.slice();
+async function loadRemote(){
+ try{
+  const r=await fetch(SB_URL+'/rest/v1/gise_articles?select=id,title,cat,body,author,likes&order=created_at.desc&limit=100',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+  if(!r.ok)throw 0;
+  const rows=await r.json();
+  if(rows.length){articles=rows;render();}
+ }catch(e){}
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(filter=''){
+ const rows=articles.filter(a=>!filter||a.title.includes(filter)||a.body.includes(filter));
+ document.getElementById('list').innerHTML=rows.length?rows.map((a,i)=>`
+ <article class="card"><h2>${esc(a.title)}</h2><div class="meta">分類：${esc(a.cat)}　投稿者：${esc(a.author||'名無しの嘘つき')}</div>
+ <div class="infobox"><b>${esc(a.title)}</b><div><span>分類</span><span>${esc(a.cat)}</span></div><div><span>信憑性</span><span>0%</span></div><div><span>出典</span><span>なし</span></div></div>
+ <p>${esc(a.body)}</p><p style="clear:both"><button class="like" onclick="editArticle(${i})">✏️ 編集</button> <button class="like" onclick="like(${i})">👍 嘘として優秀（${a.likes||0}）</button></p></article>`).join('')
+ :'<div class="card">記事がありません。最初の嘘を投稿しよう。</div>';
+}
+function like(i){articles[i].likes=(articles[i].likes||0)+1;render(document.getElementById('q').value.trim());
+ if(articles[i].id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+articles[i].id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({likes:articles[i].likes})}).catch(()=>{});}
+function editArticle(i){
+ const a=articles[i];
+ const nb=prompt('「'+a.title+'」の本文を編集（嘘を盛ってOK）',a.body);
+ if(nb===null||!nb.trim())return;
+ a.body=nb.trim().slice(0,600);render(document.getElementById('q').value.trim());
+ if(a.id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+a.id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({body:a.body})}).then(()=>loadRemote()).catch(()=>{});
+}
+function save(){try{localStorage.setItem('gise_articles',JSON.stringify(articles))}catch(e){}}
+document.getElementById('searchBtn').onclick=()=>render(document.getElementById('q').value.trim());
+document.getElementById('postForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const a={title:title.value.trim(),cat:cat.value,body:body.value.trim(),author:author.value.trim()||'名無しの嘘つき',likes:0};
+ articles.unshift(a);render();e.target.reset();window.scrollTo({top:0,behavior:'smooth'});
+ fetch(SB_URL+'/rest/v1/gise_articles',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(a)}).then(()=>loadRemote()).catch(()=>{});
+});
+render();loadRemote();
+</script></body></html>
