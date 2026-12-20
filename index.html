@@ -19,7 +19,7 @@ button{border:0;border-radius:4px;padding:12px 18px;font-weight:800;cursor:point
 .infobox{float:right;width:220px;background:#f8f9fa;border:1px solid #a2a9b1;padding:12px;margin:0 0 12px 16px;font-size:13px}
 .infobox b{display:block;text-align:center;background:#eaecf0;padding:6px;margin:-12px -12px 10px}
 .infobox div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #eaecf0}
-.like{background:#fff;border:1px solid #a2a9b1;color:#202122}
+.like{background:#fff;border:1px solid #a2a9b1;color:#202122}.like:disabled{opacity:.55;cursor:default}
 form.card label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
 form.card input,form.card textarea,form.card select{width:100%;padding:12px;border:1px solid #a2a9b1;border-radius:4px;font-size:16px}
 #badgeModal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:18px;box-sizing:border-box}
@@ -89,10 +89,11 @@ function render(filter=''){
  document.getElementById('list').innerHTML=rows.length?rows.map((a,i)=>`
  <article class="card"><h2>${esc(a.title)}</h2><div class="meta">分類：${esc(a.cat)}　投稿者：${esc(a.author||'名無しの嘘つき')}　書き換え：${a.edits||0}回${(a.author==='開発者'||a.author==='museAI公式')?' <button class="badge" onclick="openBadge()" aria-label="運営認定">✓</button>':''}</div>
  <div class="infobox"><b>${esc(a.title)}</b><div><span>分類</span><span>${esc(a.cat)}</span></div><div><span>信憑性</span><span>0%</span></div><div><span>出典</span><span>なし</span></div></div>
- <div class="toc"><b>目次</b>1 概要<br>2 沿革（嘘）<br>3 脚注</div><p>${esc(a.body)}</p><p style="font-size:12px;color:#54595d">脚注：[1] 出典なし。[2] 信憑性0%。</p><div class="catbar">カテゴリ：${esc(a.cat)}｜全部嘘｜虚言</div><p style="clear:both"><button class="like" onclick="reportArticle(${i})">🚩 通報</button> <button class="like" onclick="editArticle(${i})">✏️ 編集</button> <button class="like" onclick="deleteArticle(${i})">🗑 削除</button> <button class="like" onclick="like(${i})">👍 嘘として優秀（${a.likes||0}）</button></p></article>`).join('')
+ <div class="toc"><b>目次</b>1 概要<br>2 沿革（嘘）<br>3 脚注</div><p>${esc(a.body)}</p><p style="font-size:12px;color:#54595d">脚注：[1] 出典なし。[2] 信憑性0%。</p><div class="catbar">カテゴリ：${esc(a.cat)}｜全部嘘｜虚言</div><p style="clear:both"><button class="like" onclick="reportArticle(${i})">🚩 通報</button> <button class="like" onclick="editArticle(${i})">✏️ 編集</button> <button class="like" onclick="deleteArticle(${i})">🗑 削除</button> <button class="like" ${likedSet().includes(a.id||a.title)?'disabled':''} onclick="like(${i})">${likedSet().includes(a.id||a.title)?'👍 優秀済み':'👍 嘘として優秀'}（${a.likes||0}）</button></p></article>`).join('')
  :'<div class="card">記事がありません。最初の嘘を投稿しよう。</div>';
 }
-function like(i){articles[i].likes=(articles[i].likes||0)+1;render(document.getElementById('q').value.trim());
+function likedSet(){try{return JSON.parse(localStorage.getItem('gise-liked')||'[]')}catch(e){return[]}}
+function like(i){const k=articles[i].id||articles[i].title;const set=likedSet();if(set.includes(k))return;set.push(k);localStorage.setItem('gise-liked',JSON.stringify(set));articles[i].likes=(articles[i].likes||0)+1;render(document.getElementById('q').value.trim());
  if(articles[i].id)fetch(SB_URL+'/rest/v1/gise_articles?id=eq.'+articles[i].id,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({likes:articles[i].likes})}).catch(()=>{});}
 let editingIndex=null;
 function editArticle(i){
