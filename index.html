@@ -37,6 +37,7 @@ form.card input,form.card textarea,form.card select{width:100%;padding:12px;bord
 <header><div><div class="logo">偽<span>ペディア</span></div><div class="tag">全部嘘の百科事典</div></div></header>
 <main>
 <div class="card" style="text-align:center"><div style="font-size:12px;color:#54595d">代表の言葉</div><div style="font-family:Georgia,serif;font-size:24px;font-weight:900;margin-top:6px">「何を調べても虚言しか出てこない？！」</div></div>
+<div class="card" id="statsBar" style="text-align:center;font-size:13px;color:#54595d;padding:10px">解析中…</div>
 <div id="badgeModal"><div id="badgeCard"><h3 style="margin-top:0">運営認定について</h3>
 <p style="line-height:1.8;font-size:14px">青いチェックマークは、偽ペディア運営が本人と認めたアカウントに付けています。</p>
 <p style="line-height:1.8;font-size:14px">認定対象：開発者、museAI公式〈共同管理者〉</p>
@@ -82,6 +83,7 @@ async function loadRemote(){
   const rows=await r.json();
   if(rows.length){articles=rows;render();}
  }catch(e){}
+ analytics();
 }
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(filter=''){
@@ -156,4 +158,12 @@ function reportArticle(i){
  .catch(()=>alert('通報を送れませんでした。'));
 }
 render();loadRemote();
+
+// --- 分析解析 ---
+async function countViews(since){try{let u=SB_URL+'/rest/v1/gise_views?select=id&limit=1';if(since)u+='&created_at=gte.'+encodeURIComponent(since);const r=await fetch(u,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Prefer:'count=exact'}});const cr=r.headers.get('content-range');return cr?parseInt(cr.split('/')[1]):null}catch(e){return null}}
+async function analytics(){try{if(!sessionStorage.getItem('gise-pv')){sessionStorage.setItem('gise-pv','1');await fetch(SB_URL+'/rest/v1/gise_views',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({path:location.pathname})}).catch(()=>{})}}catch(e){}
+ const jst=new Date(Date.now()+9*3600*1000);jst.setUTCHours(0,0,0,0);const since=new Date(jst.getTime()-9*3600*1000).toISOString();
+ const [total,today]=await Promise.all([countViews(),countViews(since)]);
+ const likes=articles.reduce((s,a)=>s+(a.likes||0),0);
+ const el=document.getElementById('statsBar');if(el)el.textContent='累計閲覧 '+(total==null?'—':total)+'回　今日 '+(today==null?'—':today)+'回　記事 '+articles.length+'件　優秀 合計'+likes;}
 </script></body></html>
